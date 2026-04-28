@@ -1,4 +1,4 @@
-import { BrowserWindow, app, screen } from 'electron';
+import { BrowserWindow, screen } from 'electron';
 import path from 'path';
 import { WINDOW_CONFIG } from '../shared/constants';
 

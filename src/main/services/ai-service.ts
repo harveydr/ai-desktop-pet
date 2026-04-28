@@ -1,4 +1,6 @@
 import OpenAI from 'openai';
+import type { ChatCompletionMessageParam } from 'openai/resources/chat/completions';
+import type { Message } from '../../shared/types';
 
 export class AIService {
   private client: OpenAI | null = null;
@@ -14,7 +16,7 @@ export class AIService {
     }
   }
 
-  async chat(messages: Array<{ role: string; content: string }>): Promise<string> {
+  async chat(messages: Pick<Message, 'role' | 'content'>[]): Promise<string> {
     if (!this.client) {
       return '请先在设置中配置 OpenAI API Key';
     }
@@ -22,7 +24,7 @@ export class AIService {
     try {
       const completion = await this.client.chat.completions.create({
         model: 'gpt-4o-mini',
-        messages,
+        messages: this.toOpenAIMessages(messages),
       });
 
       return completion.choices[0]?.message?.content || '抱歉，我没有理解您的意思';
@@ -32,7 +34,7 @@ export class AIService {
     }
   }
 
-  async *chatStream(messages: Array<{ role: string; content: string }>) {
+  async *chatStream(messages: Pick<Message, 'role' | 'content'>[]) {
     if (!this.client) {
       yield '请先在设置中配置 OpenAI API Key';
       return;
@@ -41,7 +43,7 @@ export class AIService {
     try {
       const stream = await this.client.chat.completions.create({
         model: 'gpt-4o-mini',
-        messages,
+        messages: this.toOpenAIMessages(messages),
         stream: true,
       });
 
@@ -55,5 +57,9 @@ export class AIService {
       console.error('AI流式请求失败:', error);
       yield '抱歉，AI服务暂时不可用';
     }
+  }
+
+  private toOpenAIMessages(messages: Pick<Message, 'role' | 'content'>[]): ChatCompletionMessageParam[] {
+    return messages.map(({ role, content }) => ({ role, content }));
   }
 }

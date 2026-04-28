@@ -1,5 +1,4 @@
 import { useEffect } from 'react';
-import { motion } from 'framer-motion';
 import { Avatar } from './Avatar';
 import { MessageList } from './MessageList';
 import { ChatBox } from './ChatBox';
